@@ -6,12 +6,12 @@ uci set system.@system[0].timezone='CST-8'
 uci set system.@system[0].zonename='Asia/Shanghai'
 uci commit system
 
-# 2. 替换 opkg 软件源为国内中科大镜像
+# 2. 替换 opkg 软件源为阿里云镜像 23.05.6（解决 23.05-SNAPSHOT 404 问题）
 if [ -f /etc/opkg/distfeeds.conf ]; then
-    sed -i 's|https\?://downloads.openwrt.org|https://mirrors.ustc.edu.cn/openwrt|g' /etc/opkg/distfeeds.conf
+    sed -i 's|https\?://[^/]*/openwrt/releases/[^/]*/|https://mirrors.aliyun.com/openwrt/releases/23.05.6/|g' /etc/opkg/distfeeds.conf
 fi
 
-# 3. 原有网络、密码、SSH、无线配置
+# 3. 网络、密码、SSH、无线配置
 uci set network.lan.ipaddr=192.168.10.1
 uci commit network
 (echo admin; echo admin) | passwd root
