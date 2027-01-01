@@ -42,6 +42,10 @@ jobs:
             cp -a ../wr703n-backup/files .
             chmod +x files/etc/uci-defaults/* 2>/dev/null || true
           fi
+          grep -n -A 12 "usb@1b000000" target/linux/ath79/dts/ar9330.dtsi target/linux/ath79/dts/ar9331.dtsi 2>/dev/null || true
+          echo "CONFIG_PACKAGE_kmod-usb2=y" >> .config
+          echo "# CONFIG_PACKAGE_kmod-usb-chipidea2 is not set" >> .config
+          echo "# CONFIG_PACKAGE_kmod-usb-chipidea is not set" >> .config
           make defconfig
 
       - name: Download source packages
