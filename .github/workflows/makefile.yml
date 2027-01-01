@@ -6,6 +6,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-22.04
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -36,7 +38,10 @@ jobs:
           cp ../wr703n-backup/ar9331_tplink_tl-wr703n_tl-mr10u.dtsi target/linux/ath79/dts/
           cp ../wr703n-backup/tiny-tp-link.mk target/linux/ath79/image/
           cp ../wr703n-backup/openwrt.config .config
-          if [ -d ../wr703n-backup/files ]; then cp -a ../wr703n-backup/files .; fi
+          if [ -d ../wr703n-backup/files ]; then
+            cp -a ../wr703n-backup/files .
+            chmod +x files/etc/uci-defaults/* 2>/dev/null || true
+          fi
           make defconfig
 
       - name: Download source packages
@@ -50,10 +55,11 @@ jobs:
           cd openwrt
           make -j$(nproc) || make -j1 V=s
 
-      - name: Upload firmware artifacts
-        uses: actions/upload-artifact@v4
+      - name: Release firmware
+        uses: softprops/action-gh-release@v2
         with:
-          name: wr703n-16m-openwrt-23.05
-          path: |
+          tag_name: v23.05-${{ github.run_number }}
+          name: WR703N 16M OpenWrt 23.05 (#${{ github.run_number }})
+          files: |
             openwrt/bin/targets/ath79/tiny/*.bin
             openwrt/bin/targets/ath79/tiny/sha256sums
